@@ -39,3 +39,4 @@ jobs:
           pip install -q pywebpush google-auth requests
           python3 scripts/avisos.py ultima
           python3 scripts/avisos.py bienvenida
+          python3 scripts/avisos.py retiros   # solo hace algo tras el cierre de NY (17:15–17:30 hora de Nueva York)

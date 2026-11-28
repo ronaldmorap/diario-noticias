@@ -5,6 +5,7 @@ Uso:
   python3 scripts/avisos.py domingo     -> resumen de las noticias importantes de la semana que viene
   python3 scripts/avisos.py lunes       -> recordatorio del lunes por la mañana
   python3 scripts/avisos.py bienvenida  -> confirma a los dispositivos recién activados
+  python3 scripts/avisos.py retiros     -> tras el cierre de NY: avisa si una cuenta fondeada ya puede pedir el retiro
 
 Necesita el secreto FIREBASE_SA (la clave de la cuenta de servicio de Firebase, en JSON).
 Sin él, no hace nada y sale sin error (secreto añadido el 23 nov 2026; primer móvil activado).
@@ -250,6 +251,63 @@ def resumen(fs, cfg, cual):
     enviar(fs, cfg, titulo, cuerpo, tag=f"semana-{lunes.isoformat()}-{cual}")
 
 
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def retiros(fs, cfg, forzar=False):
+    """Una vez al día, después del cierre de Nueva York: si una cuenta fondeada ya cumple lo que pide la empresa
+    (días válidos y/o beneficio desde el último retiro), avisa al móvil. Solo una vez por cada retiro."""
+    ahora = dt.datetime.now(ET)
+    if not forzar and not (ahora.hour == 17 and 15 <= ahora.minute < 30):
+        return
+    hoy = dt.datetime.now(TZ).date().isoformat()
+    codes = {u.get("workspaceCode") for _, u in fs.list("users") if u.get("workspaceCode")}
+    hechos = fs.get("push/retiros") or {}
+    for code in codes:
+        base = f"workspaces/{code}"
+        cuentas = fs.list(f"{base}/accounts")
+        if not any((a.get("status") or "") == "funded" for _, a in cuentas):
+            continue
+        entradas = [e for _, e in fs.list(f"{base}/entries")]
+        movs = [m for _, m in fs.list(f"{base}/funding")]
+        for aid, a in cuentas:
+            if (a.get("status") or "") != "funded":
+                continue
+            p = a.get("funded") or {}
+            min_dias, min_dia, objetivo = _num(p.get("minDays")), _num(p.get("minDayProfit")), _num(p.get("payoutTarget"))
+            if not min_dias and not objetivo:
+                continue
+            inicio = p.get("startDate") or (dt.datetime.fromtimestamp(_num(a.get("createdAt")) / 1000, TZ).date().isoformat() if a.get("createdAt") else "0000-00-00")
+            ult = max([m.get("date") or "" for m in movs if m.get("kind") == "payout" and m.get("accountId") == aid and (m.get("date") or "") >= inicio] or [""]) or None
+            desde = (dt.date.fromisoformat(ult) + dt.timedelta(days=1)).isoformat() if ult else inicio
+            por_dia = {}
+            for e in entradas:
+                if e.get("account") != aid or e.get("exitType") == "open" or e.get("pnl") in (None, ""):
+                    continue
+                d = e.get("date") or ""
+                if d < desde or d > hoy:
+                    continue
+                por_dia[d] = por_dia.get(d, 0) + _num(e.get("pnl"))
+            total = sum(por_dia.values())
+            validos = sum(1 for v in por_dia.values() if v >= min_dia) if min_dia else len(por_dia)
+            listo = total > 0 and (not min_dias or validos >= min_dias) and (not objetivo or total >= objetivo)
+            clave = re.sub(r"[^A-Za-z0-9_]", "", f"{aid}_{ult or inicio}")
+            if not listo or hechos.get(clave):
+                continue
+            nombre = a.get("name") or "Tu cuenta fondeada"
+            detalle = []
+            if min_dias: detalle.append(f"{validos} días válidos de {int(min_dias)}")
+            detalle.append(f"+{total:,.0f} €".replace(",", "."))
+            if enviar(fs, cfg, "💸 Ya puedes pedir el retiro", f"{nombre}: {' · '.join(detalle)}. Pídelo y apúntalo en Fondeo.",
+                      url=APP + "#cuentas", tag="retiro-" + clave[:30]):
+                fs.set("push/retiros", {clave: True}, merge_fields=[clave])
+                hechos[clave] = True
+
+
 def bienvenida(fs, cfg):
     nuevos = [sid for sid, s in fs.list("pushSubs") if not s.get("welcomed")]
     for sid in nuevos:
@@ -268,7 +326,8 @@ def main():
         if que == "ultima": ultima(fs, cfg)
         elif que in ("domingo", "lunes"): resumen(fs, cfg, que)
         elif que == "bienvenida": bienvenida(fs, cfg)
-        else: print("Uso: avisos.py ultima|domingo|lunes|bienvenida")
+        elif que == "retiros": retiros(fs, cfg, forzar=os.environ.get("FORZAR") == "1")
+        else: print("Uso: avisos.py ultima|domingo|lunes|bienvenida|retiros")
     except Exception as e:
         # No se imprime el detalle completo: el repo es público
         print("Error en las notificaciones:", type(e).__name__, str(e)[:200])
