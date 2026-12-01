@@ -107,7 +107,8 @@ def enviar(fs, cfg, titulo, cuerpo, url=APP + "#noticias", tag=None, solo=None):
             continue
         try:
             webpush(subscription_info={"endpoint": s["endpoint"], "keys": s["keys"]}, data=datos,
-                    vapid_private_key=cfg["privateKey"], vapid_claims={"sub": APP.rstrip("/")}, ttl=6 * 3600)
+                    vapid_private_key=cfg["privateKey"], vapid_claims={"sub": APP.rstrip("/")}, ttl=6 * 3600,
+                    headers={"Urgency": "high"})   # sin esto Apple las trata como "normales" y puede retrasarlas o no mostrarlas
             ok += 1
         except WebPushException as e:
             code = getattr(e.response, "status_code", None)
@@ -136,6 +137,7 @@ def ultima(fs, cfg):
         except Exception as e:
             print("No se pudo avisar a las apps abiertas:", type(e).__name__)
     ahora = dt.datetime.now(dt.timezone.utc)
+    avisar = []
     for x in nuevas:
         try:
             t = dt.datetime.fromisoformat(x["ts"].replace("Z", "+00:00"))
@@ -143,8 +145,19 @@ def ultima(fs, cfg):
             continue
         if ahora - t > dt.timedelta(hours=3):   # tras un parón largo no se avisan noticias viejas
             continue
-        hora = t.astimezone(TZ).strftime("%H:%M")
-        enviar(fs, cfg, "⚡ Última hora", f"{x.get('title_es') or x['title']} ({hora})", tag=f"ff{x.get('ff_id', '')}")
+        avisar.append((t, x))
+    if not avisar:
+        return
+    avisar.sort(key=lambda a: a[0])
+    linea = lambda t, x: f"{x.get('title_es') or x['title']} ({t.astimezone(TZ).strftime('%H:%M')})"
+    if len(avisar) == 1:
+        t, x = avisar[0]
+        enviar(fs, cfg, "⚡ Última hora", linea(t, x), tag=f"ff{x.get('ff_id', '')}")
+    else:
+        # Varias a la vez (p. ej. ISM y JOLTS a las 16:00): una sola notificación con todas.
+        # Dos avisos seguidos en el mismo segundo el iPhone a veces no los muestra.
+        enviar(fs, cfg, f"⚡ Última hora ({len(avisar)})", "\n".join("• " + linea(t, x) for t, x in avisar),
+               tag="ff" + "-".join(str(x.get("ff_id", "")) for _, x in avisar)[:60])
 
 
 EXTRA = [(r"\bGDP\b", "PIB (GDP)"), (r"Unemployment Claims", "Peticiones de paro semanales"),
