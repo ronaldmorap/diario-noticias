@@ -1,0 +1,22 @@
+name: Aviso de prueba (móvil y PC)
+
+# Se lanza a mano desde GitHub (Actions → Aviso de prueba → Run workflow)
+# o al cambiar aviso-prueba.txt
+on:
+  push:
+    paths: ["aviso-prueba.txt"]
+  workflow_dispatch: {}
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Mandar aviso de prueba
+        if: env.FIREBASE_SA != ''
+        run: |
+          pip install -q pywebpush google-auth requests
+          python3 scripts/avisos.py bienvenida
+          python3 scripts/avisos.py prueba

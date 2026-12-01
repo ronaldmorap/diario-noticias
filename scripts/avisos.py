@@ -2,6 +2,7 @@
 
 Uso:
   python3 scripts/avisos.py ultima      -> avisa de las noticias de última hora nuevas (lee nuevas.json)
+  python3 scripts/avisos.py prueba      -> aviso de prueba a todos los dispositivos (workflow aviso-prueba.yml)
   python3 scripts/avisos.py domingo     -> resumen de las noticias importantes de la semana que viene
   python3 scripts/avisos.py lunes       -> recordatorio del lunes por la mañana
   python3 scripts/avisos.py bienvenida  -> confirma a los dispositivos recién activados
@@ -328,6 +329,14 @@ def bienvenida(fs, cfg):
             fs.set(f"pushSubs/{sid}", {"welcomed": True}, merge_fields=["welcomed"])
 
 
+def prueba(fs, cfg):
+    """Aviso de prueba a todos los dispositivos, con el mismo formato que una última hora doble."""
+    hora = dt.datetime.now(TZ).strftime("%H:%M")
+    enviar(fs, cfg, "⚡ Última hora (2) · PRUEBA",
+           f"• Esto es una prueba: si lo ves en el PC y en el móvil, los avisos funcionan ({hora})\n• Así llegan juntas varias noticias a la vez ({hora})",
+           tag="prueba-" + hora)
+
+
 def main():
     que = sys.argv[1] if len(sys.argv) > 1 else ""
     raw = os.environ.get("FIREBASE_SA", "").strip()
@@ -339,8 +348,9 @@ def main():
         if que == "ultima": ultima(fs, cfg)
         elif que in ("domingo", "lunes"): resumen(fs, cfg, que)
         elif que == "bienvenida": bienvenida(fs, cfg)
+        elif que == "prueba": prueba(fs, cfg)
         elif que == "retiros": retiros(fs, cfg, forzar=os.environ.get("FORZAR") == "1")
-        else: print("Uso: avisos.py ultima|domingo|lunes|bienvenida|retiros")
+        else: print("Uso: avisos.py ultima|domingo|lunes|bienvenida|retiros|prueba")
     except Exception as e:
         # No se imprime el detalle completo: el repo es público
         print("Error en las notificaciones:", type(e).__name__, str(e)[:200])
