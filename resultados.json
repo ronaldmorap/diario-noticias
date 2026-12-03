@@ -28,5 +28,17 @@
   "name": "Meta",
   "date": "2027-01-27",
   "time": ""
+ },
+ {
+  "sym": "MSFT",
+  "name": "Microsoft",
+  "date": "2027-01-27",
+  "time": ""
+ },
+ {
+  "sym": "TSLA",
+  "name": "Tesla",
+  "date": "2027-01-27",
+  "time": ""
  }
 ]
