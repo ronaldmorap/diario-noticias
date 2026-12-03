@@ -1948,5 +1948,19 @@
 {
 "date": "2026-12-01",
 "kind": "none"
+},
+{
+"date": "2026-12-02",
+"time": "10:00",
+"title": "ISM manufacturero",
+"kind": "macro",
+"src": "ISM Manufacturing PMI"
+},
+{
+"date": "2026-12-02",
+"time": "10:00",
+"title": "Ofertas de empleo (JOLTS)",
+"kind": "macro",
+"src": "JOLTS Job Openings"
 }
 ]
