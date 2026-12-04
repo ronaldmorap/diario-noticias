@@ -1962,5 +1962,9 @@
 "title": "Ofertas de empleo (JOLTS)",
 "kind": "macro",
 "src": "JOLTS Job Openings"
+},
+{
+"date": "2026-12-03",
+"kind": "none"
 }
 ]
