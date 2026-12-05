@@ -1966,5 +1966,12 @@
 {
 "date": "2026-12-03",
 "kind": "none"
+},
+{
+"date": "2026-12-04",
+"time": "10:00",
+"title": "ISM servicios",
+"kind": "macro",
+"src": "ISM Non-Manufacturing PMI"
 }
 ]
