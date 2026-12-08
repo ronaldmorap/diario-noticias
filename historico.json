@@ -1973,5 +1973,9 @@
 "title": "ISM servicios",
 "kind": "macro",
 "src": "ISM Non-Manufacturing PMI"
+},
+{
+"date": "2026-12-07",
+"kind": "none"
 }
 ]
