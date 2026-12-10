@@ -1981,5 +1981,12 @@
 {
 "date": "2026-12-08",
 "kind": "none"
+},
+{
+"date": "2026-12-09",
+"time": "",
+"title": "Resultados de Broadcom",
+"kind": "resultados",
+"sym": "AVGO"
 }
 ]
