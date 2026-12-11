@@ -52,5 +52,17 @@
   "name": "Alphabet (Google)",
   "date": "2027-02-03",
   "time": ""
+ },
+ {
+  "sym": "AAPL",
+  "name": "Apple",
+  "date": "2027-02-04",
+  "time": ""
+ },
+ {
+  "sym": "AMZN",
+  "name": "Amazon",
+  "date": "2027-02-04",
+  "time": ""
  }
 ]
