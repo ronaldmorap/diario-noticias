@@ -2002,5 +2002,12 @@
 "title": "Fed: habla el presidente",
 "kind": "fed",
 "src": "FOMC Press Conference"
+},
+{
+"date": "2026-12-11",
+"time": "08:30",
+"title": "IPC (CPI) – inflación",
+"kind": "macro",
+"src": "CPI"
 }
 ]
