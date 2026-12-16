@@ -2009,5 +2009,13 @@
 "title": "IPC (CPI) – inflación",
 "kind": "macro",
 "src": "CPI"
+},
+{
+"date": "2026-12-14",
+"kind": "none"
+},
+{
+"date": "2026-12-15",
+"kind": "none"
 }
 ]
