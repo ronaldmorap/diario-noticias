@@ -2017,5 +2017,12 @@
 {
 "date": "2026-12-15",
 "kind": "none"
+},
+{
+"date": "2026-12-16",
+"time": "08:30",
+"title": "IPP (PPI) – precios de producción",
+"kind": "macro",
+"src": "PPI"
 }
 ]
